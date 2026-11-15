@@ -19,11 +19,16 @@ impl ValueType{
 }
 
 pub enum ScanMode {
-    Initial(ValueType, CurrentScan),
-    Continuous(ValueType, EitherScan, Vec<Address>),
+    Initial(ValueType, InitialScanType),
+    Continuous(ValueType, ContinuousScanType, Vec<Address>),
 }
 
-pub enum EitherScan {
+pub enum InitialScanType {
+    Unknown,
+    Current(CurrentScan),
+}
+
+pub enum ContinuousScanType {
     Current(CurrentScan),
     Last(LastScan),
 }
@@ -32,7 +37,6 @@ pub enum CurrentScan {
     Exact(Vec<u8>),
     BiggerThan(Vec<u8>),
     SmallerThan(Vec<u8>),
-    Unknown,
 }
 
 pub enum LastScan {
@@ -45,6 +49,24 @@ pub enum LastScan {
 // pub trait Scannable {
 //     fn evaluate(&self, data: Vec<u8>) -> bool;
 // }
+// 
+impl InitialScanType {
+    fn evaluate(&self, value_type: &ValueType, address_data: Vec<u8>) -> bool {
+        match self {
+            InitialScanType::Unknown => true,
+            InitialScanType::Current(scan) => scan.evaluate(value_type, address_data),
+        }
+    }
+}
+
+impl ContinuousScanType {
+    fn evaluate(&self, value_type: &ValueType, address_data: Vec<u8>, last_data: Vec<u8>) -> bool {
+        match self {
+            ContinuousScanType::Current(scan) => scan.evaluate(value_type, address_data),
+            ContinuousScanType::Last(scan) => scan.evaluate(value_type, address_data, last_data),
+        }
+    }
+}
 
 impl CurrentScan {
     fn evaluate(&self, value_type: &ValueType, address_data: Vec<u8>) -> bool {
@@ -62,7 +84,6 @@ impl CurrentScan {
                     ValueType::i32 => i32::from_le_bytes(address_data.try_into().unwrap()) < i32::from_le_bytes(value_data.clone().try_into().unwrap()),
                 }
             },
-            CurrentScan::Unknown => true,
         }
     }
 }
@@ -102,13 +123,13 @@ pub fn scan(pid: u32, mode: ScanMode) -> Option<Vec<Address>> {
     let mut scanned_memory: Vec<Address> = vec![];
     
     match mode {
-        ScanMode::Initial(value_type, scan) => {
+        ScanMode::Initial(value_type, initial_scan) => {
             for region in collect_regions(&handle).iter() {
                 let buffer = region.to_bytes(&handle);
                 let size = value_type.size();
                 
                 for (i, data) in buffer.chunks(size).enumerate() {
-                    if scan.evaluate(&value_type, data.to_vec()) {
+                    if initial_scan.evaluate(&value_type, data.to_vec()) {
                         let base_address = region.base_address.wrapping_add(i * size) as usize;
                         scanned_memory.push(Address { base_address, size, data: data.to_vec()});
                     }
@@ -116,16 +137,13 @@ pub fn scan(pid: u32, mode: ScanMode) -> Option<Vec<Address>> {
             }
         },
 
-        ScanMode::Continuous(value_type, scan_type, scanned_addresses) => {
+        ScanMode::Continuous(value_type, continuous_scan, scanned_addresses) => {
 
             for address in scanned_addresses {
                 let Some(address_data) = address.to_bytes(&handle) else {continue};
                 let original_data = address_data.clone();
                 
-                let valid = match &scan_type {
-                    EitherScan::Current(scan) => scan.evaluate(&value_type, address_data),
-                    EitherScan::Last(scan) => scan.evaluate(&value_type, address_data, address.data),
-                };
+                let valid = continuous_scan.evaluate(&value_type, address_data, address.data);
 
                 if valid { scanned_memory.push(Address { base_address: address.base_address, size: address.size, data: original_data }); }
             }

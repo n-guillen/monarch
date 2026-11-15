@@ -16,11 +16,11 @@ fn main() {
     let mut value: u32 = read!();
     const VALUE_TYPE: ValueType = ValueType::u32;
     
-    let mut mode = ScanMode::Initial(VALUE_TYPE, CurrentScan::Exact(value.to_le_bytes().to_vec()));
+    let mut mode = ScanMode::Initial(VALUE_TYPE, InitialScanType::Current(CurrentScan::Exact(value.to_le_bytes().to_vec())));
     let mut scanned = scan(pid, mode);
 
     let _ = loop {
-        println!("{:?}", &scanned);
+        // println!("{:?}", &scanned);
         value = read!();
         
         match scanned {
@@ -29,10 +29,10 @@ fn main() {
         
                 if addresses.len() < 2 { break addresses; }
                 
-                // mode = ScanMode::Continuous(VALUE_TYPE, EitherScan::Current(CurrentScan::Exact(value.to_le_bytes().to_vec())), addresses);
-                mode = ScanMode::Continuous(VALUE_TYPE, EitherScan::Last(LastScan::Decreased), addresses);
+                // mode = ScanMode::Continuous(VALUE_TYPE, ContinuousScanType::Current(CurrentScan::Exact(value.to_le_bytes().to_vec())), addresses);
+                mode = ScanMode::Continuous(VALUE_TYPE, ContinuousScanType::Last(LastScan::Decreased), addresses);
             }
-            None => mode = ScanMode::Initial(VALUE_TYPE, CurrentScan::Exact(value.to_le_bytes().to_vec())),
+            None => mode = ScanMode::Initial(VALUE_TYPE, InitialScanType::Current(CurrentScan::Exact(value.to_le_bytes().to_vec()))),
         };
 
         scanned = scan(pid, mode);
