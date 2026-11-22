@@ -1,12 +1,28 @@
+use std::str::FromStr;
+
 use crate::memory::value::read::{collect_regions, pid_to_handle};
+use thiserror::Error;
+use regex::Regex;
+use strum_macros::EnumString;
 
 #[cfg_attr(windows, path = "read/windows.rs")]
 pub mod read;
 
 #[allow(non_camel_case_types)]
+#[derive(Clone, Copy, EnumString)]
 pub enum ValueType {
     u32,
     i32,
+}
+
+#[derive(Error, Debug)]
+pub enum ValueTypeParseError {
+    #[error("The Regex matching failed.")]
+    RegexMatch,
+    #[error("Unable to determine value type.")]
+    UnknownType,
+    #[error("Unable to parse value.")]
+    ParseInt(#[from] std::num::ParseIntError),
 }
 
 impl ValueType{
@@ -15,6 +31,25 @@ impl ValueType{
             ValueType::u32 => size_of::<u32>(),
             ValueType::i32 => size_of::<i32>(),
         }
+    }
+    
+    pub fn try_parse_value_type(input: String) -> Result<(Self, Vec<u8>), ValueTypeParseError> {
+        let re = Regex::new("[A-Za-z]").unwrap();
+        let Some(matched) = re.find(&input) else { return Err(ValueTypeParseError::RegexMatch) };
+        let (raw_value, raw_type) = input.split_at(matched.start());
+
+        let Ok(parsed_type) = ValueType::from_str(raw_type) else { return Err(ValueTypeParseError::UnknownType) };
+        let value_bytes = parsed_type.try_parse_value(raw_value)?;
+
+        Ok((parsed_type, value_bytes))
+    }
+    
+    pub fn try_parse_value(&self, raw_value: &str) -> Result<Vec<u8>, ValueTypeParseError> {
+        let value_bytes = match self {
+            ValueType::u32 => raw_value.parse::<u32>()?.to_le_bytes().to_vec(),
+            ValueType::i32 => raw_value.parse::<i32>()?.to_le_bytes().to_vec(),
+        };
+        Ok(value_bytes)
     }
 }
 
