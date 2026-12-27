@@ -30,8 +30,10 @@ pub enum ValueTypeParseError {
 impl ValueType{
     pub fn size(&self) -> usize {
         match self {
-            ValueType::u32 => size_of::<u32>(),
-            ValueType::i32 => size_of::<i32>(),
+            ValueType::u8(_) => size_of::<u8>(),
+            ValueType::u16(_) => size_of::<u16>(),
+            ValueType::u32(_) => size_of::<u32>(),
+            ValueType::u64(_) => size_of::<u64>(),
         }
     }
     
