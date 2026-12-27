@@ -9,7 +9,7 @@ use strum_macros::EnumString;
 pub mod read;
 
 #[allow(non_camel_case_types)]
-#[derive(Clone, Copy, EnumString)]
+#[derive(Clone, Copy, EnumString, Debug)]
 pub enum ValueType {
     u8([u8; 1]),
     u16([u8; 2]),
@@ -52,6 +52,12 @@ impl ValueType{
 
         Ok(value_type)
     }
+}
+
+#[derive(Debug)]
+pub struct Address {
+    base_address: usize,
+    data: ValueType,
 }
 
 pub enum ScanMode {
@@ -139,13 +145,6 @@ impl LastScan {
             LastScan::Unchanged => address_data == last_data,
         }
     }
-}
-
-#[derive(Debug)]
-pub struct Address {
-    base_address: usize,
-    size: usize,
-    data: Vec<u8>,
 }
 
 // TO-DO: Consider memchr crate's memmem?
