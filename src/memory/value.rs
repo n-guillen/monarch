@@ -105,9 +105,9 @@ pub enum ContinuousScanType {
 }
 
 pub enum CurrentScan {
-    Exact(ValueType),
-    BiggerThan(ValueType),
-    SmallerThan(ValueType),
+    Exact,
+    BiggerThan,
+    SmallerThan,
 }
 
 pub enum LastScan {
