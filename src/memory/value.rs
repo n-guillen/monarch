@@ -52,6 +52,35 @@ impl ValueType{
 
         Ok(value_type)
     }
+    
+    pub fn bytes_to_same(&self, bytes: &[u8]) -> Self  {
+        match self {
+            ValueType::u8(_) => {
+                let mut value = [0u8; 1];
+                value.clone_from_slice(bytes);
+
+                ValueType::u8(value)
+            },
+            ValueType::u16(_) => {
+                let mut value = [0u8; 2];
+                value.clone_from_slice(bytes);
+
+                ValueType::u16(value)
+            },
+            ValueType::u32(_) => {
+                let mut value = [0u8; 4];
+                value.clone_from_slice(bytes);
+
+                ValueType::u32(value)
+            },
+            ValueType::u64(_) => {
+                let mut value = [0u8; 8];
+                value.clone_from_slice(bytes);
+
+                ValueType::u64(value)
+            },
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -162,7 +191,7 @@ pub fn scan(pid: u32, mode: ScanMode) -> Option<Vec<Address>> {
                 for (i, data) in buffer.chunks(size).enumerate() {
                     if initial_scan.evaluate(&value_type, data.to_vec()) {
                         let base_address = region.base_address.wrapping_add(i * size) as usize;
-                        scanned_memory.push(Address { base_address, size, data: data.to_vec()});
+                        scanned_memory.push(Address { base_address, data: value_type.bytes_to_same(data)});
                     }
                 }
             }
@@ -176,7 +205,7 @@ pub fn scan(pid: u32, mode: ScanMode) -> Option<Vec<Address>> {
                 
                 let valid = continuous_scan.evaluate(&value_type, address_data, address.data);
 
-                if valid { scanned_memory.push(Address { base_address: address.base_address, size: address.size, data: original_data }); }
+                if valid { scanned_memory.push(Address { base_address: address.base_address, data: original_data }); }
             }
             
         },
