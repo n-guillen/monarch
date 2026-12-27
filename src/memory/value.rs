@@ -70,9 +70,9 @@ pub enum ContinuousScanType {
 }
 
 pub enum CurrentScan {
-    Exact(Vec<u8>),
-    BiggerThan(Vec<u8>),
-    SmallerThan(Vec<u8>),
+    Exact(ValueType),
+    BiggerThan(ValueType),
+    SmallerThan(ValueType),
 }
 
 pub enum LastScan {
