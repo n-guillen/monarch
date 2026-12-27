@@ -126,10 +126,10 @@ impl InitialScanType {
 }
 
 impl ContinuousScanType {
-    fn evaluate(&self, address: &ValueType, comparand: &ValueType) -> Result<bool, DifferentScanTypesError> {
+    fn evaluate(&self, address: &ValueType, last: &ValueType, comparand: &ValueType) -> Result<bool, DifferentScanTypesError> {
         match self {
             ContinuousScanType::Current(scan) => scan.evaluate(address, comparand),
-            ContinuousScanType::Last(scan) => scan.evaluate(address, comparand),
+            ContinuousScanType::Last(scan) => scan.evaluate(address, last),
         }
     }
 }
@@ -138,9 +138,9 @@ impl ContinuousScanType {
 pub struct DifferentScanTypesError {}
 
 impl CurrentScan {
-    fn evaluate(&self, address: &ValueType, last: &ValueType) -> Result<bool, DifferentScanTypesError> {
+    fn evaluate(&self, address: &ValueType, comparand: &ValueType) -> Result<bool, DifferentScanTypesError> {
 
-        match (address, last) {
+        match (address, comparand) {
             (ValueType::u8(address_data), ValueType::u8(comparand_data)) => {
                 let address_value = u8::from_le_bytes(*address_data);
                 let comparand_value = u8::from_le_bytes(*comparand_data);
@@ -187,8 +187,8 @@ impl CurrentScan {
 }
 
 impl LastScan {
-    fn evaluate(&self, address: &ValueType, comparand: &ValueType) -> Result<bool, DifferentScanTypesError> {
-        match (address, comparand) {
+    fn evaluate(&self, address: &ValueType, last: &ValueType) -> Result<bool, DifferentScanTypesError> {
+        match (address, last) {
             (ValueType::u8(address_data), ValueType::u8(last_data)) => {
                 let address_value = u8::from_le_bytes(*address_data);
                 let last_value = u8::from_le_bytes(*last_data);
@@ -269,7 +269,7 @@ pub fn scan(pid: u32, mode: ScanMode) -> Option<Vec<Address>> {
                 let last_address_value_type = address.data;
                 
                 // TO-DO: Unsafe panic due to the unwrap, handle the Result<T, E>.
-                let valid = continuous_scan.evaluate(&current_address_value_type, &last_address_value_type).unwrap();
+                let valid = continuous_scan.evaluate(&current_address_value_type, &last_address_value_type, &value_type).unwrap();
 
                 if valid { scanned_memory.push(Address { base_address: address.base_address, data: current_address_value_type }); }
             }
