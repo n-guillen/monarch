@@ -13,7 +13,7 @@ fn main() {
         }
     };
     
-    // Loop until the user provides parseable input.
+    // Loop until the user provides parsable input.
     let (value_type) = loop {
         match ValueType::try_parse_value_type(read!()) {
             Ok(o) => break o,
@@ -33,7 +33,7 @@ fn main() {
                 println!("{:?} addresses found.", &addresses.len());
                 if addresses.len() < 2 { break addresses; }
 
-                // Loop until the user provides parseable input (matching the initial value_type).
+                // Loop until the user provides parsable input (matching the initial value_type).
                 let (value_type) = loop {
                     match ValueType::try_parse_value_type(read!()) {
                         Ok(o) => if std::mem::discriminant(&value_type) == std::mem::discriminant(&o) {break o},
@@ -41,11 +41,10 @@ fn main() {
                     }
                 };
                 mode = ScanMode::Continuous(value_type, ContinuousScanType::Current(CurrentScan::Exact), addresses);
-
                 // mode = ScanMode::Continuous(value_type, ContinuousScanType::Last(LastScan::Decreased), addresses);
             },
             None => {
-                // Loop until the user provides parseable input (matching the initial value_type).
+                // Loop until the user provides parsable input (matching the initial value_type).
                 let (value_type) = loop {
                     match ValueType::try_parse_value_type(read!()) {
                         Ok(o) => if std::mem::discriminant(&value_type) == std::mem::discriminant(&o) {break o},
