@@ -200,7 +200,7 @@ pub fn scan(pid: u32, mode: ScanMode) -> Option<Vec<Address>> {
         ScanMode::Continuous(value_type, continuous_scan, scanned_addresses) => {
 
             for address in scanned_addresses {
-                let Some(address_data) = address.to_bytes(&handle) else {continue};
+                let Some(address_data) = address.to_value_type(&value_type, &handle) else {continue};
                 let original_data = address_data.clone();
                 
                 let valid = continuous_scan.evaluate(&value_type, address_data, address.data);

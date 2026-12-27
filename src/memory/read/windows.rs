@@ -3,7 +3,7 @@ use windows::Win32::{Foundation::HANDLE, System::{Diagnostics::Debug::ReadProces
 use thiserror::Error;
 use windows::Win32::System::Memory::MEMORY_BASIC_INFORMATION;
 
-use crate::memory::{region::Region, value::Address};
+use crate::memory::{region::Region, value::{Address, ValueType}};
 
 impl From<MEMORY_BASIC_INFORMATION> for Region {
     fn from(value: MEMORY_BASIC_INFORMATION) -> Self {
@@ -52,14 +52,49 @@ impl Region {
 }
 
 impl Address {
-    pub fn to_bytes(&self, handle: &HANDLE) -> Option<Vec<u8>> {
-        let mut buffer: Vec<u8> = vec![0; self.size];
-
-        match unsafe {
-            ReadProcessMemory(*handle, self.base_address as *const c_void, buffer.as_mut_ptr() as *mut c_void, self.size, None)
-        } {
-            Ok(_) => Some(buffer),
-            Err(_) => None,
+    pub fn to_value_type(&self, value_type: &ValueType, handle: &HANDLE) -> Option<ValueType> {
+        match value_type {
+            ValueType::u8(_) => {
+                let mut buffer = [0u8; 1];
+        
+                match unsafe {
+                    ReadProcessMemory(*handle, self.base_address as *const c_void, buffer.as_mut_ptr() as *mut c_void, 1, None)
+                } {
+                    Ok(_) => Some(ValueType::u8(buffer)),
+                    Err(_) => None,
+                }
+            },
+            ValueType::u16(_) => {
+                let mut buffer = [0u8; 2];
+        
+                match unsafe {
+                    ReadProcessMemory(*handle, self.base_address as *const c_void, buffer.as_mut_ptr() as *mut c_void, 2, None)
+                } {
+                    Ok(_) => Some(ValueType::u16(buffer)),
+                    Err(_) => None,
+                }
+            },
+            ValueType::u32(_) => {
+                let mut buffer = [0u8; 4];
+        
+                match unsafe {
+                    ReadProcessMemory(*handle, self.base_address as *const c_void, buffer.as_mut_ptr() as *mut c_void, 4, None)
+                } {
+                    Ok(_) => Some(ValueType::u32(buffer)),
+                    Err(_) => None,
+                }
+            },
+            ValueType::u64(_) => {
+                let mut buffer = [0u8; 8];
+        
+                match unsafe {
+                    ReadProcessMemory(*handle, self.base_address as *const c_void, buffer.as_mut_ptr() as *mut c_void, 8, None)
+                } {
+                    Ok(_) => Some(ValueType::u64(buffer)),
+                    Err(_) => None,
+                }
+            },
         }
+
     }
 }
