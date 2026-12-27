@@ -14,15 +14,15 @@ fn main() {
     };
     
     // Loop until the user provides parseable input.
-    let (value_type, value_bytes) = loop {
+    let (value_type) = loop {
         match ValueType::try_parse_value_type(read!()) {
             Ok(o) => break o,
             Err(e) => println!("{:?}", e),
         }
     };
     
-    let mut mode = ScanMode::Initial(value_type, InitialScanType::Current(CurrentScan::Exact(value_bytes)));
-    // let mut mode = ScanMode::Initial(VALUE_TYPE, InitialScanType::Unknown);
+    let mut mode = ScanMode::Initial(value_type, InitialScanType::Current(CurrentScan::Exact));
+    // let mut mode = ScanMode::Initial(value_type, InitialScanType::Unknown);
     let mut scanned = scan(pid, mode);
     
     let _ = loop {
@@ -34,27 +34,25 @@ fn main() {
                 if addresses.len() < 2 { break addresses; }
 
                 // Loop until the user provides parseable input (matching the initial value_type).
-                let value_bytes = loop {
-                    let input: String = read!();
-                    match value_type.try_parse_value(&input) {
-                        Ok(o) => break o,
+                let (value_type) = loop {
+                    match ValueType::try_parse_value_type(read!()) {
+                        Ok(o) => if std::mem::discriminant(&value_type) == std::mem::discriminant(&o) {break o},
                         Err(e) => println!("{:?}", e),
                     }
                 };
-                mode = ScanMode::Continuous(value_type, ContinuousScanType::Current(CurrentScan::Exact(value_bytes)), addresses);
+                mode = ScanMode::Continuous(value_type, ContinuousScanType::Current(CurrentScan::Exact), addresses);
 
-                // mode = ScanMode::Continuous(VALUE_TYPE, ContinuousScanType::Last(LastScan::Decreased), addresses);
+                // mode = ScanMode::Continuous(value_type, ContinuousScanType::Last(LastScan::Decreased), addresses);
             },
             None => {
                 // Loop until the user provides parseable input (matching the initial value_type).
-                let value_bytes = loop {
-                    let input: String = read!();
-                    match value_type.try_parse_value(&input) {
-                        Ok(o) => break o,
+                let (value_type) = loop {
+                    match ValueType::try_parse_value_type(read!()) {
+                        Ok(o) => if std::mem::discriminant(&value_type) == std::mem::discriminant(&o) {break o},
                         Err(e) => println!("{:?}", e),
                     }
                 };
-                mode = ScanMode::Initial(value_type, InitialScanType::Current(CurrentScan::Exact(value_bytes)));
+                mode = ScanMode::Initial(value_type, InitialScanType::Current(CurrentScan::Exact));
             },
         };
 
