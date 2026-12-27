@@ -37,23 +37,20 @@ impl ValueType{
         }
     }
     
-    pub fn try_parse_value_type(input: String) -> Result<(Self, Vec<u8>), ValueTypeParseError> {
+    pub fn try_parse_value_type(input: String) -> Result<ValueType, ValueTypeParseError> {
         let re = Regex::new("[A-Za-z]").unwrap();
         let Some(matched) = re.find(&input) else { return Err(ValueTypeParseError::RegexMatch) };
         let (raw_value, raw_type) = input.split_at(matched.start());
 
-        let Ok(parsed_type) = ValueType::from_str(raw_type) else { return Err(ValueTypeParseError::UnknownType) };
-        let value_bytes = parsed_type.try_parse_value(raw_value)?;
-
-        Ok((parsed_type, value_bytes))
-    }
-    
-    pub fn try_parse_value(&self, raw_value: &str) -> Result<Vec<u8>, ValueTypeParseError> {
-        let value_bytes = match self {
-            ValueType::u32 => raw_value.parse::<u32>()?.to_le_bytes().to_vec(),
-            ValueType::i32 => raw_value.parse::<i32>()?.to_le_bytes().to_vec(),
+        let value_type = match raw_type {
+            "u8"  => ValueType::u8(raw_value.parse::<u8>()?.to_le_bytes()),
+            "u16" => ValueType::u16(raw_value.parse::<u16>()?.to_le_bytes()),
+            "u32" => ValueType::u32(raw_value.parse::<u32>()?.to_le_bytes()),
+            "u64" => ValueType::u64(raw_value.parse::<u64>()?.to_le_bytes()),
+            _ => return Err(ValueTypeParseError::UnknownType),
         };
-        Ok(value_bytes)
+
+        Ok(value_type)
     }
 }
 
