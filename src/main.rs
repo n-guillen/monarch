@@ -14,7 +14,7 @@ fn main() {
     };
     
     // Loop until the user provides parsable input.
-    let (value_type) = loop {
+    let value_type = loop {
         match ValueType::try_parse_value_type(read!()) {
             Ok(o) => break o,
             Err(e) => println!("{:?}", e),
@@ -34,7 +34,7 @@ fn main() {
                 if addresses.len() < 2 { break addresses; }
 
                 // Loop until the user provides parsable input (matching the initial value_type).
-                let (value_type) = loop {
+                let value_type = loop {
                     match ValueType::try_parse_value_type(read!()) {
                         Ok(o) => if std::mem::discriminant(&value_type) == std::mem::discriminant(&o) {break o},
                         Err(e) => println!("{:?}", e),
@@ -45,7 +45,7 @@ fn main() {
             },
             None => {
                 // Loop until the user provides parsable input (matching the initial value_type).
-                let (value_type) = loop {
+                let value_type = loop {
                     match ValueType::try_parse_value_type(read!()) {
                         Ok(o) => if std::mem::discriminant(&value_type) == std::mem::discriminant(&o) {break o},
                         Err(e) => println!("{:?}", e),
