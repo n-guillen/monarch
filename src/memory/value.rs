@@ -11,8 +11,10 @@ pub mod read;
 #[allow(non_camel_case_types)]
 #[derive(Clone, Copy, EnumString)]
 pub enum ValueType {
-    u32,
-    i32,
+    u8([u8; 1]),
+    u16([u8; 2]),
+    u32([u8; 4]),
+    u64([u8; 8]),
 }
 
 #[derive(Error, Debug)]
