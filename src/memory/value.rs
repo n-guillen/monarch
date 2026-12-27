@@ -8,6 +8,7 @@ pub mod read;
 
 #[allow(non_camel_case_types)]
 #[derive(Clone, Copy, EnumString, Debug)]
+// TO-DO: Use size_of(), along with a macro.
 pub enum ValueType {
     u8([u8; 1]),
     u16([u8; 2]),
