@@ -82,10 +82,6 @@ pub enum LastScan {
     Unchanged,
 }
 
-// pub trait Scannable {
-//     fn evaluate(&self, data: Vec<u8>) -> bool;
-// }
-// 
 impl InitialScanType {
     fn evaluate(&self, value_type: &ValueType, address_data: Vec<u8>) -> bool {
         match self {
