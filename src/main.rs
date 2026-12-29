@@ -1,3 +1,4 @@
+use std::time::Instant;
 pub mod memory;
 use text_io::read;
 
@@ -23,10 +24,13 @@ fn main() {
     
     let mut mode = ScanMode::Initial(value_type, InitialScanType::Current(CurrentScan::Exact));
     // let mut mode = ScanMode::Initial(value_type, InitialScanType::Unknown);
+
+    let mut now = Instant::now(); // Benchmarking scanned time.
     let mut scanned = scan(pid, mode);
-    
+
     let _ = loop {
-        println!("{:?}", &scanned);
+        let elapsed = now.elapsed(); 
+        println!("{:?}\nElapsed: {:.2?}", &scanned, elapsed);
         
         match scanned {
             Some(addresses) => {
@@ -55,6 +59,7 @@ fn main() {
             },
         };
 
+        now = Instant::now();
         scanned = scan(pid, mode);
     };
 }
