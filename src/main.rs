@@ -35,7 +35,7 @@ fn main() {
         match scanned {
             Some(addresses) => {
                 println!("{:?} addresses found.", &addresses.len());
-                if addresses.len() < 2 { break addresses; }
+                if addresses.len() <= 1 { break addresses; }
 
                 // Loop until the user provides parsable input (matching the initial value_type).
                 let value_type = loop {
