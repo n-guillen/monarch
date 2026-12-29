@@ -238,8 +238,6 @@ impl LastScan {
     }
 }
 
-// TO-DO: Consider memchr crate's memmem?
-// https://varik.dev/blog/cheat-engine-rs
 pub fn scan(pid: u32, mode: ScanMode) -> Option<Vec<Address>> {
     let handle  = pid_to_handle(pid).ok()?;
     let mut scanned_memory: Vec<Address> = vec![];
